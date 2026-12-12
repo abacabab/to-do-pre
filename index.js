@@ -6,9 +6,21 @@ const template = document.getElementById("to-do__item-template");
 const itemTemplate = template.content.querySelector(".to-do__item");
 
 const STORAGE_KEY = "tasks";
+const items = [
+	"Сделать проектную работу",
+	"Полить цветы",
+	"Пройти туториал по Реакту",
+	"Сделать фронт для своего проекта",
+	"Прогуляться по улице в солнечный день",
+	"Помыть посуду",
+];
 
 function loadTasks() {
-	return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+	const storedItems = localStorage.getItem(STORAGE_KEY);
+	if (storedItems === null){
+		return items;
+	}
+	return JSON.parse(storedItems);
 }
 
 function createItem(item) {
@@ -34,6 +46,14 @@ function createItem(item) {
 	});
 	textElement.addEventListener("blur", () => {
 		textElement.setAttribute("contenteditable", "false");
+
+		const editedText = textElement.textContent.trim();
+		if (!editedText) {
+			textElement.textContent = item;
+			return;
+		}
+
+		textElement.textContent = editedText;
 		saveTasks(getTasksFromDOM());
 	});
 
@@ -45,7 +65,7 @@ function getTasksFromDOM() {
 	const itemsNamesElements = listElement.querySelectorAll(".to-do__item-text");
 	const tasks = [];
 	itemsNamesElements.forEach(item => {
-		tasks.push(item.textContent.trim());
+		tasks.push(item.textContent);
 	});
 	return tasks;
 }
